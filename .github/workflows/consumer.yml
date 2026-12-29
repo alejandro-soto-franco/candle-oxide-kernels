@@ -1,0 +1,28 @@
+name: PTX consumer
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.98.1 --profile minimal --component clippy
+      - run: rustup toolchain install 1.75.0 --profile minimal
+      - run: cargo +1.98.1 test --locked -p candle-oxide-kernels
+      - run: cargo +1.98.1 clippy --locked -p candle-oxide-kernels --all-targets -- -D warnings
+      - run: cargo +1.98.1 package --locked --no-verify -p candle-oxide-kernels
+      - name: Test packaged consumer on declared minimum Rust
+        run: |
+          mkdir -p "$RUNNER_TEMP/consumer"
+          tar -xf target/package/candle-oxide-kernels-*.crate -C "$RUNNER_TEMP/consumer"
+          cd "$RUNNER_TEMP"/consumer/candle-oxide-kernels-*
+          # The workspace-generated lockfile uses v4; this dependency-free
+          # consumer can regenerate the lockfile with its minimum Cargo.
+          rm Cargo.lock
+          cargo +1.75.0 test --offline

@@ -104,3 +104,13 @@ Do not route through `candle_kernels::Module`, whose index is positional into a 
 ## Generated from
 
 cuda-oxide revision `0810ba95ff9dcf1ca379b779d3ebe33a8899b15d`.
+
+## Checked fused launch planning
+
+Use `launch::FusedLaunchPlan` for the shipped fused entries. It refuses zero
+dimensions, out-of-range grid axes, overflowing f32 byte extents, and the
+32-bit column recurrence wrap exposed by the actual PTX. For bias and
+scale-mask entries, a full-coverage launch with stride rounded to 256
+requires width + stride ≤ 2³², not merely width ≤ u32::MAX.
+The caller must establish actual contiguous f32 buffers, allocation identity,
+aliasing and race constraints; a shape plan is not an execution proof.

@@ -1,0 +1,10 @@
+[package]
+name = "candle-fused-launch-witness"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[workspace]
+[dependencies]
+candle-oxide-kernels = { path = "../../candle-oxide-kernels" }
+tarskian = "=0.1.0-alpha.1"
+ferrum-gpu-core = "=0.4.0"

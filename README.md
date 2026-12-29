@@ -4,7 +4,7 @@ Candle's elementwise CUDA kernels as PTX, generated through
 [cuda-oxide](https://github.com/NVIDIA/cuda-rust/tree/main/cuda-oxide) and checked bit-exact against
 Candle's own nvcc-built kernels.
 
-The published crate ships 52 precompiled entry points across three PTX modules.
+The crate ships 52 precompiled entry points across three PTX modules.
 It has no build dependencies, needs no nightly toolchain, and needs neither a
 CUDA toolkit nor a GPU to build.
 
@@ -49,7 +49,7 @@ each figure.
 
 | Crate | Role |
 | --- | --- |
-| `candle-oxide-kernels` | the published crate, shipping the committed PTX |
+| `candle-oxide-kernels` | the consumer crate, shipping the committed PTX |
 | `candle-oxide-codegen` | builds the PTX from an op table through cuda-oxide's standalone MIR API. Maintainer-only |
 | `xtask` | regenerates the committed PTX. Maintainer-only |
 
@@ -75,3 +75,13 @@ Building `candle-oxide-codegen` and `xtask` needs LLVM 21 or later (`llc`,
 
 Licensed under either of Apache License, Version 2.0 or MIT license, at your
 option.
+
+## Checked fused launch planning
+
+Use `launch::FusedLaunchPlan` for the shipped fused entries. It refuses zero
+dimensions, out-of-range grid axes, overflowing f32 byte extents, and the
+32-bit column recurrence wrap exposed by the actual PTX. For bias and
+scale-mask entries, a full-coverage launch with stride rounded to 256
+requires width + stride ≤ 2³², not merely width ≤ u32::MAX.
+The caller must establish actual contiguous f32 buffers, allocation identity,
+aliasing and race constraints; a shape plan is not an execution proof.

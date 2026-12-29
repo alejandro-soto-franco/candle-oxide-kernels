@@ -8,6 +8,8 @@
 //! module name below. Do not route it through `candle_kernels::Module`, whose
 //! index is positional into a fixed array and would collide.
 
+pub mod launch;
+
 /// PTX holding every binary entry point.
 pub const BINARY: &str = include_str!("../ptx/binary.ptx");
 

@@ -1,0 +1,10 @@
+[package]
+name = "candle-fused-gpu-replay"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[workspace]
+[dependencies]
+candle-oxide-kernels = { path = "../../candle-oxide-kernels" }
+cudarc = { version = "=0.19.7", default-features = false, features = ["std","driver","nvrtc","cuda-13010","dynamic-loading"] }
+libm = "0.2"
