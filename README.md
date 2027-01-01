@@ -1,12 +1,12 @@
 # candle-oxide-kernels
 
-Candle's elementwise CUDA kernels as PTX, generated through
-[cuda-oxide](https://github.com/NVIDIA/cuda-rust/tree/main/cuda-oxide) and checked bit-exact against
-Candle's own nvcc-built kernels.
+![Rust · CUDA](https://img.shields.io/badge/Rust-CUDA-26675f?style=flat-square)
 
-The crate ships 52 precompiled entry points across three PTX modules.
-It has no build dependencies, needs no nightly toolchain, and needs neither a
-CUDA toolkit nor a GPU to build.
+This crate packages 52 Candle operations as three PTX modules. Load a module by name and pass its PTX string to Candle. The build needs neither a GPU nor a CUDA toolkit.
+
+The kernels come from [cuda-oxide](https://github.com/NVIDIA/cuda-rust/tree/main/cuda-oxide). The verification suite compares their output bit for bit with Candle’s kernels compiled by `nvcc`.
+
+[Usage](#usage) · [Verification](#verification)
 
 ## Usage
 
